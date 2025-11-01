@@ -1,0 +1,247 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Responsive Image Gallery — Task 1</title>
+  <style>
+    :root{
+      --bg:#0f1724; --card:#0b1220; --accent:#06b6d4; --muted:#9aa6b2;
+      --gap:16px;
+    }
+    *{box-sizing:border-box}
+    body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,"Helvetica Neue",Arial;background:linear-gradient(180deg,#061021 0%, #071422 100%);color:#e6eef6;padding:28px}
+    .container{max-width:1100px;margin:0 auto}
+
+    header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:18px}
+    header h1{font-size:20px;margin:0}
+    header p{margin:0;color:var(--muted);font-size:13px}
+
+    .toolbar{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:18px}
+    .btn{background:transparent;border:1px solid rgba(255,255,255,0.06);padding:8px 12px;border-radius:10px;color:var(--muted);cursor:pointer;transition:all .18s ease;font-weight:600}
+    .btn:hover{transform:translateY(-3px);box-shadow:0 6px 18px rgba(2,6,23,0.6)}
+    .btn.active{background:linear-gradient(90deg,var(--accent),#7dd3fc);color:#062027;border:0}
+
+    .gallery{display:grid;grid-template-columns:repeat(4,1fr);gap:var(--gap)}
+    .card{background:var(--card);border-radius:12px;overflow:hidden;position:relative;cursor:pointer;transition:transform .28s ease,box-shadow .28s ease}
+    .card:hover{transform:translateY(-8px) scale(1.02);box-shadow:0 18px 50px rgba(2,6,23,0.7)}
+    .thumb{display:block;width:100%;height:220px;object-fit:cover}
+    .meta{padding:10px 12px}
+    .meta h3{margin:0;font-size:14px}
+    .meta p{margin:6px 0 0;color:var(--muted);font-size:12px}
+
+    .card .overlay{position:absolute;inset:0;background:linear-gradient(180deg,transparent,rgba(0,0,0,0.5));opacity:0;transition:opacity .2s}
+    .card:hover .overlay{opacity:1}
+    .tags{position:absolute;top:10px;left:10px;display:flex;gap:8px}
+    .tag{background:rgba(0,0,0,0.5);padding:6px 8px;border-radius:8px;font-size:12px}
+
+    .lightbox{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(2,6,23,0.8);backdrop-filter:blur(6px);opacity:0;pointer-events:none;transition:opacity .18s}
+    .lightbox.open{opacity:1;pointer-events:auto}
+    .lb-inner{max-width:95%;max-height:90%;position:relative}
+    .lb-img{max-width:100%;max-height:80vh;display:block;border-radius:10px;box-shadow:0 30px 80px rgba(2,6,23,0.8)}
+    .lb-caption{color:var(--muted);margin-top:8px;text-align:center}
+
+    .lb-close{position:absolute;right:-8px;top:-8px;background:#071423;border-radius:50%;width:40px;height:40px;display:grid;place-items:center;cursor:pointer;border:1px solid rgba(255,255,255,0.04)}
+    .lb-nav{position:absolute;left:8px;top:50%;transform:translateY(-50%);display:flex;gap:8px}
+    .lb-nav button{background:rgba(0,0,0,0.5);border:0;color:#fff;padding:10px;border-radius:8px;cursor:pointer}
+
+    @media (max-width:1000px){.gallery{grid-template-columns:repeat(3,1fr)} .thumb{height:180px}}
+    @media (max-width:700px){header{flex-direction:column;align-items:flex-start} .gallery{grid-template-columns:repeat(2,1fr)} .thumb{height:150px}}
+    @media (max-width:420px){.gallery{grid-template-columns:1fr} .thumb{height:200px}}
+
+    .controls{display:flex;gap:8px;align-items:center}
+    .note{font-size:13px;color:var(--muted);margin-top:8px}
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <h1>Task 1 — Image Gallery</h1>
+        <p>HTML • CSS • JavaScript — responsive grid, hover effects, lightbox, filters</p>
+      </div>
+      <div class="controls">
+        <button id="prevBtn" class="btn">◀ Prev</button>
+        <button id="nextBtn" class="btn">Next ▶</button>
+      </div>
+    </header>
+
+    <div class="toolbar" id="filters">
+      <button class="btn active" data-filter="all">All</button>
+      <button class="btn" data-filter="nature">Nature</button>
+      <button class="btn" data-filter="architecture">Architecture</button>
+      <button class="btn" data-filter="people">People</button>
+      <button class="btn" data-filter="food">Food</button>
+    </div>
+
+    <div class="gallery" id="gallery" aria-live="polite">
+      <div class="card" data-category="nature" data-index="0">
+        <div class="tags"><span class="tag">Nature</span></div>
+        <img class="thumb" src="https://images.unsplash.com/photo-1501785888041-af3ef285b470?auto=format&fit=crop&w=800&q=80" alt="Mountain lake" />
+        <div class="overlay"></div>
+        <div class="meta"><h3>Mountain Lake</h3><p>Nature / Landscape</p></div>
+      </div>
+
+      <div class="card" data-category="architecture" data-index="1">
+        <div class="tags"><span class="tag">Architecture</span></div>
+        <img class="thumb" src="https://images.unsplash.com/photo-1491557345352-5929e343eb89?auto=format&fit=crop&w=800&q=80" alt="Modern building" />
+        <div class="overlay"></div>
+        <div class="meta"><h3>Modern Building</h3><p>Architecture / Urban</p></div>
+      </div>
+
+      <div class="card" data-category="people" data-index="2">
+        <div class="tags"><span class="tag">People</span></div>
+        <img class="thumb" src="https://images.unsplash.com/photo-1524504388940-b1c1722653e1?auto=format&fit=crop&w=800&q=80" alt="Smiling woman" />
+        <div class="overlay"></div>
+        <div class="meta"><h3>Smiling Portrait</h3><p>People / Portrait</p></div>
+      </div>
+
+      <div class="card" data-category="food" data-index="3">
+        <div class="tags"><span class="tag">Food</span></div>
+        <img class="thumb" src="https://images.unsplash.com/photo-1499636136210-6f4ee915583e?auto=format&fit=crop&w=800&q=80" alt="Delicious dish" />
+        <div class="overlay"></div>
+        <div class="meta"><h3>Delicious Dish</h3><p>Food / Cuisine</p></div>
+      </div>
+
+      <div class="card" data-category="nature" data-index="4">
+        <div class="tags"><span class="tag">Nature</span></div>
+        <img class="thumb" src="https://images.unsplash.com/photo-1441974231531-c6227db76b6e?auto=format&fit=crop&w=800&q=80" alt="Forest path" />
+        <div class="overlay"></div>
+        <div class="meta"><h3>Forest Path</h3><p>Nature / Trail</p></div>
+      </div>
+
+      <div class="card" data-category="architecture" data-index="5">
+        <div class="tags"><span class="tag">Architecture</span></div>
+        <img class="thumb" src="https://images.unsplash.com/photo-1493809842364-78817add7ffb?auto=format&fit=crop&w=800&q=80" alt="Old bridge" />
+        <div class="overlay"></div>
+        <div class="meta"><h3>Old Bridge</h3><p>Architecture / Historic</p></div>
+      </div>
+
+      <div class="card" data-category="people" data-index="6">
+        <div class="tags"><span class="tag">People</span></div>
+        <img class="thumb" src="https://images.unsplash.com/photo-1517841905240-472988babdf9?auto=format&fit=crop&w=800&q=80" alt="Child laughing" />
+        <div class="overlay"></div>
+        <div class="meta"><h3>Child Laughing</h3><p>People / Life</p></div>
+      </div>
+
+      <div class="card" data-category="food" data-index="7">
+        <div class="tags"><span class="tag">Food</span></div>
+        <img class="thumb" src="https://images.unsplash.com/photo-1504674900247-0877df9cc836?auto=format&fit=crop&w=800&q=80" alt="Breakfast" />
+        <div class="overlay"></div>
+        <div class="meta"><h3>Fresh Breakfast</h3><p>Food / Morning</p></div>
+      </div>
+
+    </div>
+
+    <p class="note">Tip: click an image to open lightbox. Use Next/Prev buttons or arrow keys to navigate.</p>
+
+  </div>
+
+  <div id="lightbox" class="lightbox" role="dialog" aria-hidden="true">
+    <div class="lb-inner">
+      <button class="lb-close" id="lbClose" aria-label="Close">✕</button>
+      <div class="lb-nav">
+        <button id="lbPrev" aria-label="Previous">◀</button>
+        <button id="lbNext" aria-label="Next">▶</button>
+      </div>
+      <img id="lbImage" class="lb-img" src="" alt="" />
+      <div id="lbCaption" class="lb-caption"></div>
+    </div>
+  </div>
+
+  <script>
+    (function(){
+      const gallery = document.getElementById('gallery');
+      const cards = Array.from(document.querySelectorAll('.card'));
+      const filters = document.getElementById('filters');
+      const btnPrev = document.getElementById('prevBtn');
+      const btnNext = document.getElementById('nextBtn');
+
+      const lightbox = document.getElementById('lightbox');
+      const lbImage = document.getElementById('lbImage');
+      const lbCaption = document.getElementById('lbCaption');
+      const lbClose = document.getElementById('lbClose');
+      const lbPrev = document.getElementById('lbPrev');
+      const lbNext = document.getElementById('lbNext');
+
+      let visibleCards = cards.slice();
+      let currentIndex = 0;
+
+      filters.addEventListener('click', (e)=>{
+        const btn = e.target.closest('button[data-filter]');
+        if(!btn) return;
+        Array.from(filters.querySelectorAll('.btn')).forEach(b=>b.classList.remove('active'));
+        btn.classList.add('active');
+        const filter = btn.dataset.filter;
+        applyFilter(filter);
+      });
+
+      function applyFilter(filter){
+        visibleCards = cards.filter(c => filter === 'all' ? true : c.dataset.category === filter);
+        cards.forEach(c => {
+          if(visibleCards.includes(c)) c.style.display = '';
+          else c.style.display = 'none';
+        });
+        currentIndex = 0;
+      }
+
+      gallery.addEventListener('click', (e)=>{
+        const card = e.target.closest('.card');
+        if(!card) return;
+        openLightboxByCard(card);
+      });
+
+      function openLightboxByCard(card){
+        visibleCards = cards.filter(c => c.style.display !== 'none');
+        currentIndex = visibleCards.indexOf(card);
+        openLightbox();
+      }
+
+      function openLightbox(){
+        const card = visibleCards[currentIndex];
+        const img = card.querySelector('.thumb');
+        lbImage.src = img.src;
+        lbImage.alt = img.alt || '';
+        lbCaption.textContent = card.querySelector('h3').textContent;
+        lightbox.classList.add('open');
+        lightbox.setAttribute('aria-hidden','false');
+      }
+
+      function closeLightbox(){
+        lightbox.classList.remove('open');
+        lightbox.setAttribute('aria-hidden','true');
+        lbImage.src = '';
+      }
+
+      function showNext(){
+        if(visibleCards.length === 0) return;
+        currentIndex = (currentIndex + 1) % visibleCards.length;
+        openLightbox();
+      }
+      function showPrev(){
+        if(visibleCards.length === 0) return;
+        currentIndex = (currentIndex - 1 + visibleCards.length) % visibleCards.length;
+        openLightbox();
+      }
+
+      btnNext.addEventListener('click', (e)=>{ e.preventDefault(); showNext(); });
+      btnPrev.addEventListener('click', (e)=>{ e.preventDefault(); showPrev(); });
+
+      lbNext.addEventListener('click', showNext);
+      lbPrev.addEventListener('click', showPrev);
+      lbClose.addEventListener('click', closeLightbox);
+      lightbox.addEventListener('click', (e)=>{ if(e.target === lightbox) closeLightbox(); });
+
+      document.addEventListener('keydown', (e)=>{
+        if(lightbox.classList.contains('open')){
+          if(e.key === 'Escape') closeLightbox();
+          if(e.key === 'ArrowRight') showNext();
+          if(e.key === 'ArrowLeft') showPrev();
+        }
+      });
+
+      applyFilter('all');
+    })();
+  </script>
+</body>
+</html>
